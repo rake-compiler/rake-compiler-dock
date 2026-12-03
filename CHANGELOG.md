@@ -1,8 +1,25 @@
 # `rake-compiler/rake-compiler-dock` Changelog
 
-## Unreleased
+## 1.13.0.rc1 / 2026-12-03
 
-- Bump rake-compiler dependency to v1.3.3 (from v1.3.1) @jenshenny
+### Changes
+
+- Add Ruby 4.1.0-preview1 cross-compilation support. #207 @larskanis
+- Update the base image to Ubuntu 22.04 (from 20.04), and the cross compilers to GCC 12. #203 #204 @zarinn3pal @larskanis
+- Bump Ruby 4.0 to v4.0.7 (from v4.0.2). #203 @larskanis
+- Bump Ruby 3.4 to v3.4.11 (from v3.4.9). #203 @larskanis
+- Bump Ruby 3.3 to v3.3.12 (from v3.3.11). #203 @larskanis
+- Bump rake-compiler dependency to v1.3.3 (from v1.3.1). #208 @jenshenny
+- Reduce the size of the Windows images by deleting unnecessary files. #205 @larskanis
+- Reduce the size of the musl images by stripping the gcc and binutils binaries. #206 @larskanis
+- Fix the download source of sigtool. #202 @larskanis
+- Pin osxcross to a known-good commit. #209 @flavorjones
+- Publish a multi-architecture manifest for the JRuby image. #198 @flavorjones
+
+### CRuby container summary
+
+- native rubies: 4.1.0-preview1 (default), 3.1.7
+- `RUBY_CC_VERSION=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7:3.0.7`
 
 
 ## 1.12.0 / 2026-04-15
