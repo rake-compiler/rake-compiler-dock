@@ -46,7 +46,7 @@ namespace "gem" do
     task 'prepare' do
       require 'rake_compiler_dock'
       require 'io/console'
-      sh "bundle package"
+      sh "bundle package --all-platforms"
       sh "mkdir -p tmp/gem"
       sh "cp ~/.gem/gem-*.pem tmp/gem/ || true"
       unless ENV['CI']
@@ -76,7 +76,7 @@ namespace "gem" do
   desc "Build a jruby gem"
   task "jruby" do
     require 'rake_compiler_dock'
-    sh "bundle package"
+    sh "bundle package --all-platforms"
     RakeCompilerDock.sh <<-EOT, rubyvm: "jruby", platform: "jruby", mountdir: Dir.pwd + "/../..", verbose: true
       mvn archetype:generate -DartifactId=test -DarchetypeVersion=1.4 -DinteractiveMode=false -DgroupId=test -Dpackage=test &&
       bundle install --local &&
