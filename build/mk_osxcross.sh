@@ -4,8 +4,9 @@ set -o errexit
 set -o pipefail
 set -x
 
-git clone -q --depth=1 https://github.com/tpoechtrager/osxcross.git /opt/osxcross
-rm -rf /opt/osxcross/.git
+OSXCROSS_COMMIT=38af5d193037c12aaf6f0475bcf70bee688e4ae0
+mkdir -p /opt/osxcross
+curl -fsSL https://github.com/tpoechtrager/osxcross/archive/${OSXCROSS_COMMIT}.tar.gz | tar -xz --strip-components=1 -C /opt/osxcross
 
 set +x
 cd /opt/osxcross/tarballs
