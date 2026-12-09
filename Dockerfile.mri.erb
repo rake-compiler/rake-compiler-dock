@@ -192,7 +192,7 @@ RUN git clone --branch=cross_platform https://github.com/markmentovai/bootstrap_
 USER rubyuser
 
 
-# Patch ruby-4.1.0-preview2 for cross build (hopefully fixed in preview2)
+# Patch ruby-4.1.0-preview2 for cross build
 COPY build/patches2 /home/rubyuser/patches2
 USER root
 RUN curl -SL http://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0-preview2.tar.gz | tar -xzC /root/ && \

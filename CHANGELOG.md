@@ -1,5 +1,18 @@
 # `rake-compiler/rake-compiler-dock` Changelog
 
+## Unreleased
+
+### Changes
+
+- Update Ruby 4.1 cross-compilation support to v4.1.0-preview2 (from v4.1.0-preview1). #212 @larskanis
+- On `x64-mingw-ucrt` and `aarch64-mingw-ucrt`, build the cross rubies with `-DSIZEOF_RB_LEN_T=8`, so that extensions compiled for Ruby 4.1 use a 64-bit `rb_len_t`, matching the RubyInstaller ruby-head build. #212 @larskanis
+
+### CRuby container summary
+
+- native rubies: 4.1.0-preview2 (default), 3.1.7
+- `RUBY_CC_VERSION=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7:3.0.7`
+
+
 ## 1.13.0.rc1 / 2026-12-03
 
 ### Changes
