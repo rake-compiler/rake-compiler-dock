@@ -53,6 +53,14 @@ rcdt_largefile_op_removed_from_musl(VALUE self)
 #endif
 }
 
+#ifdef HAVE_RB_LEN_T
+static VALUE
+rcdt_sizeof_rb_len_t(VALUE self)
+{
+  return INT2NUM(sizeof(rb_len_t));
+}
+#endif
+
 void
 Init_rcd_test_ext(void)
 {
@@ -62,4 +70,7 @@ Init_rcd_test_ext(void)
   rb_define_singleton_method(rb_mRcdTest, "isinf?", rcdt_isinf_eh, 1);
   rb_define_singleton_method(rb_mRcdTest, "isnan?", rcdt_isnan_eh, 1);
   rb_define_singleton_method(rb_mRcdTest, "largefile_op_removed_from_musl", rcdt_largefile_op_removed_from_musl, 0);
+#ifdef HAVE_RB_LEN_T
+  rb_define_singleton_method(rb_mRcdTest, "sizeof_rb_len_t", rcdt_sizeof_rb_len_t, 0);
+#endif
 }

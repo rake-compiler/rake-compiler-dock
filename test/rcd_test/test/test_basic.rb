@@ -46,4 +46,10 @@ class TestBasic < Minitest::Test
     refute_match(/usr\/local/, cext_text, "there should be no rpath to /usr/local/rake-compiler/ruby/x86_64-unknown-linux-musl/ruby-3.4.5/lib or so")
     refute_match(/home\//, cext_text, "there should be no path to /home/ or so")
   end
+
+  if RUBY_ENGINE != "jruby" && RUBY_VERSION >= "4.1."
+    def test_rb_len_t
+      assert_equal(RcdTest.sizeof_rb_len_t, RUBY_PLATFORM =~ /64/ ? 8 : 4)
+    end
+  end
 end
