@@ -4,7 +4,7 @@ set -o errexit
 set -o pipefail
 set -x
 
-OSXCROSS_COMMIT=38af5d193037c12aaf6f0475bcf70bee688e4ae0
+OSXCROSS_COMMIT=e713090b7f4d012a332217a4e8298aec03eacfe2
 mkdir -p /opt/osxcross
 curl -fsSL https://github.com/tpoechtrager/osxcross/archive/${OSXCROSS_COMMIT}.tar.gz | tar -xz --strip-components=1 -C /opt/osxcross
 
@@ -16,6 +16,7 @@ tar -xf MacOSX11.1.sdk.tar.xz -C .
 cp -rf /usr/lib/llvm-16/include/c++ MacOSX11.1.sdk/usr/include/c++
 cp -rf /usr/include/*-linux-gnu/c++/*/bits/ MacOSX11.1.sdk/usr/include/c++/v1/bits
 tar -cJf MacOSX11.1.sdk.tar.xz MacOSX11.1.sdk
+rm -rf MacOSX11.1.sdk
 
 set +x
 cd /opt/osxcross

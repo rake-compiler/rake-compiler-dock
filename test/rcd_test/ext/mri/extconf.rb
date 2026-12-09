@@ -18,6 +18,16 @@ else
   puts "cc --version: #{ %x[#{CONFIG['CC']} --version].lines.first}"
   puts "-"*70
 
+  if RbConfig::CONFIG["target_os"].include?("darwin")
+    # https://github.com/rake-compiler/rake-compiler-dock/issues/211
+    # Runs before -Werror, because -Wundef flags the C++ headers of Ruby 3.1 through 4.0.
+    try_compile(<<~SRC, "-x c++") || raise("CC cannot compile C++ that includes ruby.h")
+      #include <ruby.h>
+      #include <string>
+      int main() { std::string s("x"); return (int)s.size(); }
+    SRC
+  end
+
   $CFLAGS << " -Wall -Werror"
 
   have_func('rb_thread_call_without_gvl', 'ruby/thread.h') ||

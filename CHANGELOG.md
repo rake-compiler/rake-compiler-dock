@@ -4,6 +4,12 @@
 
 ### Changes
 
+- Bump osxcross to v3.2.2 at commit `e713090b` (from v3.1.3 at commit `38af5d19`). #211 @flavorjones
+  - Fix C++ compilation with the C compiler (`clang -x c++`, as in mkmf's `try_compile`) on the darwin images.
+  - `clang++` no longer hides unused arguments, so under `-Werror` it fails on link flags in a compile-only call, and on the wrapper's own `-stdlib=libc++` when the input is C or assembly.
+  - On arm64, `__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__` is now `110000` (from `101300`), matching the deployment target of the binaries.
+  - A `--target=` triple with a version above the SDK's (11.1), as in `--target=arm64-apple-macosx12.0`, is now an error, as `-mmacosx-version-min=` already was.
+  - A caller's `-nostdinc++` now also removes the SDK's libc++ headers.
 - Update Ruby 4.1 cross-compilation support to v4.1.0-preview2 (from v4.1.0-preview1). #212 @larskanis
 - On `x64-mingw-ucrt` and `aarch64-mingw-ucrt`, build the cross rubies with `-DSIZEOF_RB_LEN_T=8`, so that extensions compiled for Ruby 4.1 use a 64-bit `rb_len_t`, matching the RubyInstaller ruby-head build. #212 @larskanis
 
