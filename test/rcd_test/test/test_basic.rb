@@ -49,7 +49,7 @@ class TestBasic < Minitest::Test
 
   if RUBY_ENGINE != "jruby" && RUBY_VERSION >= "4.1."
     def test_rb_len_t
-      assert_equal(RcdTest.sizeof_rb_len_t, RUBY_PLATFORM =~ /64/ ? 8 : 4)
+      assert_equal(RUBY_PLATFORM =~ /64/ ? 8 : 4, RcdTest.sizeof_rb_len_t)
     end
   end
 end
