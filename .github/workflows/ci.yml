@@ -64,6 +64,11 @@ jobs:
           - x86_64-linux-gnu
           - x86_64-linux-musl
         include:
+          # Ruby 4.0 ships Bundler 4; Ruby 3.3 ships Bundler 2.5.
+          - os: ubuntu-latest
+            ruby: "4.0"
+          - os: ubuntu-24.04-arm
+            ruby: "3.3"
           - platform: aarch64-linux-gnu
             alias:    aarch64-linux
           - platform: aarch64-linux-musl
@@ -90,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - name: Fetch docker buildx layer cache
