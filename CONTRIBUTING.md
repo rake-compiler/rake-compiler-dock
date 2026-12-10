@@ -9,20 +9,10 @@ This document is intended for the rake-compiler-dock contributors.
   - [ ] update `CHANGELOG.md` and `lib/rake_compiler_dock/version.rb`
   - [ ] run `bundle exec rake ci:update_workflows` (needs Ruby 3.4 or later) to update the image tags in `.github/workflows/release-images.yml` (it keeps the action pins already in the generated workflows)
   - [ ] commit and create a git tag
-- option 1: build locally
-  - build
-    - [ ] run the steps below to generate the images locally
-    - [ ] run `gem build rake-compiler-dock`
-  - push
-    - [ ] run `bundle exec rake release:images`
-    - [ ] run `gem push pkg/rake-compiler-dock*gem`
-    - [ ] run `git push && git push --tags`
-- option 2: build with github actions
-  - build and push images and the gem from github actions
-    - [ ] run `git push && git push --tags`
-    - [ ] wait for CI to go green on the tag
-    - [ ] go to the [release-images pipeline][] and run the workflow on the tag
-    - [ ] the `gem` job pushes the gem to rubygems.org after the images are pushed
+- release
+  - [ ] run `git push && git push --tags`
+  - [ ] wait for CI to go green on the tag
+  - [ ] go to the [release-images pipeline][], choose the tag under "Use workflow from", and enter the same tag as the `tag` input; the workflow pushes the images and then the gem to rubygems.org
 - announce
   - [ ] create a release at https://github.com/rake-compiler/rake-compiler-dock/releases
 
