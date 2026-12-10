@@ -18,13 +18,11 @@ This document is intended for the rake-compiler-dock contributors.
     - [ ] run `gem push pkg/rake-compiler-dock*gem`
     - [ ] run `git push && git push --tags`
 - option 2: build with github actions
-  - build and push images from github actions
+  - build and push images and the gem from github actions
     - [ ] run `git push && git push --tags`
     - [ ] wait for CI to go green on the tag
     - [ ] go to the [release-images pipeline][] and run the workflow on the tag
-  - build the gem locally and push it
-    - [ ] locally, run `gem build rake-compiler-dock`
-    - [ ] run `gem push pkg/rake-compiler-dock*gem`
+    - [ ] the `gem` job pushes the gem to rubygems.org after the images are pushed
 - announce
   - [ ] create a release at https://github.com/rake-compiler/rake-compiler-dock/releases
 
