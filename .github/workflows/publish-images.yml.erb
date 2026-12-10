@@ -24,6 +24,8 @@ concurrency:
   group: "${{github.workflow}}-${{github.ref}}"
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
 <%  parallel_docker_build.all_deps.each do |tree_dep|
       dockerfile = parallel_docker_build.final_deps.invert[tree_dep]
@@ -31,6 +33,9 @@ jobs:
 %>
   <%= job %>:
     name: "build <%= job %> ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     <%= need = parallel_docker_build.tree_deps[tree_dep]; "needs: #{need}" if need %>
     strategy:
       fail-fast: false
@@ -41,8 +46,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-<% if release %>
         with:
+          persist-credentials: false
+<% if release %>
           ref: ${{ inputs.tag }}
 <% end %>
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
@@ -88,12 +94,17 @@ end
 
   merge:
     name: merge
+    permissions:
+      contents: read
+      packages: write
     needs: [<%= parallel_docker_build.final_deps.keys.map{|a| a[/[-\w]+$/] }.join(",") %>]
     strategy:
       fail-fast: false
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:

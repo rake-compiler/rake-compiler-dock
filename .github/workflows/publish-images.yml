@@ -12,10 +12,15 @@ concurrency:
   group: "${{github.workflow}}-${{github.ref}}"
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
 
   common-8c26987:
     name: "build common-8c26987 ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     
     strategy:
       fail-fast: false
@@ -26,6 +31,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -62,6 +69,9 @@ jobs:
 
   aarch64-linux-gnu:
     name: "build aarch64-linux-gnu ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -72,6 +82,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -108,6 +120,9 @@ jobs:
 
   common-7f790bc:
     name: "build common-7f790bc ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -118,6 +133,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -154,6 +171,9 @@ jobs:
 
   aarch64-linux-musl:
     name: "build aarch64-linux-musl ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-7f790bc
     strategy:
       fail-fast: false
@@ -164,6 +184,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -200,6 +222,9 @@ jobs:
 
   arm-linux-musl:
     name: "build arm-linux-musl ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-7f790bc
     strategy:
       fail-fast: false
@@ -210,6 +235,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -246,6 +273,9 @@ jobs:
 
   x86-linux-musl:
     name: "build x86-linux-musl ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-7f790bc
     strategy:
       fail-fast: false
@@ -256,6 +286,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -292,6 +324,9 @@ jobs:
 
   x86_64-linux-musl:
     name: "build x86_64-linux-musl ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-7f790bc
     strategy:
       fail-fast: false
@@ -302,6 +337,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -338,6 +375,9 @@ jobs:
 
   common-d608c69:
     name: "build common-d608c69 ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -348,6 +388,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -384,6 +426,9 @@ jobs:
 
   aarch64-mingw-ucrt:
     name: "build aarch64-mingw-ucrt ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-d608c69
     strategy:
       fail-fast: false
@@ -394,6 +439,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -430,6 +477,9 @@ jobs:
 
   x64-mingw-ucrt:
     name: "build x64-mingw-ucrt ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-d608c69
     strategy:
       fail-fast: false
@@ -440,6 +490,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -476,6 +528,9 @@ jobs:
 
   arm-linux-gnu:
     name: "build arm-linux-gnu ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -486,6 +541,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -522,6 +579,9 @@ jobs:
 
   common-d1f4370:
     name: "build common-d1f4370 ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -532,6 +592,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -568,6 +630,9 @@ jobs:
 
   arm64-darwin:
     name: "build arm64-darwin ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-d1f4370
     strategy:
       fail-fast: false
@@ -578,6 +643,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -614,6 +681,9 @@ jobs:
 
   x86_64-darwin:
     name: "build x86_64-darwin ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-d1f4370
     strategy:
       fail-fast: false
@@ -624,6 +694,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -660,6 +732,9 @@ jobs:
 
   x64-mingw32:
     name: "build x64-mingw32 ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -670,6 +745,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -706,6 +783,9 @@ jobs:
 
   x86-linux-gnu:
     name: "build x86-linux-gnu ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -716,6 +796,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -752,6 +834,9 @@ jobs:
 
   x86-mingw32:
     name: "build x86-mingw32 ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -762,6 +847,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -798,6 +885,9 @@ jobs:
 
   x86_64-linux-gnu:
     name: "build x86_64-linux-gnu ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     needs: common-8c26987
     strategy:
       fail-fast: false
@@ -808,6 +898,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -844,6 +936,9 @@ jobs:
 
   jruby:
     name: "build jruby ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     
     strategy:
       fail-fast: false
@@ -854,6 +949,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
@@ -891,12 +988,17 @@ jobs:
 
   merge:
     name: merge
+    permissions:
+      contents: read
+      packages: write
     needs: [aarch64-linux-gnu,aarch64-linux-musl,aarch64-mingw-ucrt,arm-linux-gnu,arm-linux-musl,arm64-darwin,x64-mingw-ucrt,x64-mingw32,x86-linux-gnu,x86-linux-musl,x86-mingw32,x86_64-darwin,x86_64-linux-gnu,x86_64-linux-musl,jruby]
     strategy:
       fail-fast: false
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:

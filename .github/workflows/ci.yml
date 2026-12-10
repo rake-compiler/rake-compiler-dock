@@ -16,9 +16,12 @@ on:
     branches:
       - "*"
 
+permissions: {}
+
 jobs:
   lint-actions:
     name: GitHub Actions audit
+    permissions: {}
     runs-on: ubuntu-latest
 
     steps:
@@ -36,9 +39,13 @@ jobs:
 
   build_source_gem:
     name: build source
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.346.0
         with:
           ruby-version: "3.3"
@@ -58,6 +65,8 @@ jobs:
 
   build_native_gem:
     name: build native
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -110,6 +119,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -184,6 +195,8 @@ jobs:
 
   test_source_gem:
     name: source gem
+    permissions:
+      contents: read
     needs: build_source_gem
     strategy:
       fail-fast: false
@@ -193,6 +206,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -209,6 +224,8 @@ jobs:
 
   test-x86_64-linux-setup-ruby:
     name: "${{ matrix.platform }} setup-ruby(${{ matrix.ruby }})"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -221,6 +238,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -239,6 +258,8 @@ jobs:
 
   test_architecture_matrix:
     name: "${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -280,6 +301,8 @@ jobs:
     runs-on: ${{ matrix.runon }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Download gem-${{ matrix.platform }}
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -314,6 +337,8 @@ jobs:
 
   test_the_rest:
     name: "${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -352,6 +377,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -372,6 +399,8 @@ jobs:
 
   test_windows_static:
     name: "static ${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -401,6 +430,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -421,6 +452,8 @@ jobs:
 
   test_ad_hoc:
     name: "${{ matrix.platform }} on ${{ matrix.from_image }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -459,6 +492,8 @@ jobs:
     runs-on: ${{ matrix.runon }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Download gem-${{ matrix.platform }}
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
