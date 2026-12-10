@@ -217,7 +217,7 @@ jobs:
           name: gem-ruby
       - name: Test source gem
         run: |
-          gem install --local *.gem --verbose
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
@@ -251,7 +251,7 @@ jobs:
         run: gem update --system ${{ matrix.rubygems }}
       - name: Test gem-${{ matrix.platform }}
         run: |
-          gem install --local *.gem --verbose
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
@@ -324,12 +324,12 @@ jobs:
           platforms: arm
       - name: Run tests
         run: |
-          docker run --rm -v $PWD:/work -w /work \
+          docker run --rm -v "$PWD":/work -w /work \
             ${{ matrix.docker_platform}} ruby:${{ matrix.ruby }}${{ matrix.docker_tag }} \
             sh -c "
               ${{ matrix.bootstrap }}
               if test -n '${{ matrix.rubygems }}' ; then gem update --system ${{ matrix.rubygems }} ; fi &&
-              gem install --local *.gem --verbose &&
+              gem install --local ./*.gem --verbose &&
               cd test/rcd_test/ &&
               bundle install &&
               ruby -rrcd_test -S rake test
@@ -392,7 +392,7 @@ jobs:
           name: gem-${{ matrix.platform }}
       - name: Test gem-${{ matrix.platform }}
         run: |
-          gem install --local *.gem --verbose
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
@@ -445,7 +445,7 @@ jobs:
           name: gem-${{ matrix.platform }}-static
       - name: Test gem-${{ matrix.platform }}-static
         run: |
-          gem install --local *.gem --verbose
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
@@ -517,4 +517,4 @@ jobs:
         run: |
           docker build --rm --build-arg from_image=${{ matrix.from_image }} --platform=${{ matrix.image_platform }} -t ruby-test -f test/env/Dockerfile.${{ matrix.dockerfile }} .
       - name: Run tests
-        run: docker run --rm -t --network=host -v `pwd`:/build ruby-test
+        run: docker run --rm -t --network=host -v "$(pwd)":/build ruby-test
