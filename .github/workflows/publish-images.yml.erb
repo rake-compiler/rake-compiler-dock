@@ -1,4 +1,7 @@
 <%= "# This file is generated. Please edit publish-images.yml.erb instead!" %>
+<%= "# Action pins are the exception: edit them in publish-images.yml and release-images.yml, identically in both." %>
+<%= "# rake ci:update_workflows keeps them and ignores the pins in the template." %>
+<%# The pins below are used only for an action that neither generated workflow has. %>
 
 <% if release %>
 name: Release docker images to GHCR
