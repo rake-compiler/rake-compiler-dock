@@ -216,7 +216,7 @@ jobs:
         with:
           name: gem-ruby
       - name: Test source gem
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
           gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
@@ -250,7 +250,7 @@ jobs:
       - if: matrix.rubygems
         run: gem update --system ${{ matrix.rubygems }}
       - name: Test gem-${{ matrix.platform }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
           gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
@@ -391,7 +391,7 @@ jobs:
         with:
           name: gem-${{ matrix.platform }}
       - name: Test gem-${{ matrix.platform }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
           gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
@@ -444,7 +444,7 @@ jobs:
         with:
           name: gem-${{ matrix.platform }}-static
       - name: Test gem-${{ matrix.platform }}-static
-        run: |
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
           gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
