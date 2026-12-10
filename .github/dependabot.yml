@@ -10,3 +10,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      exclude:
+        # new Ruby versions in the CI matrix need the newest setup-ruby
+        - ruby/setup-ruby
