@@ -7,7 +7,7 @@ This document is intended for the rake-compiler-dock contributors.
 - prep
   - [ ] make sure CI is green!
   - [ ] update `CHANGELOG.md` and `lib/rake_compiler_dock/version.rb`
-  - [ ] run `bundle exec rake ci:update_workflows` (needs Ruby 3.4 or later) to update the image tags in `.github/workflows/release-images.yml`
+  - [ ] run `bundle exec rake ci:update_workflows` (needs Ruby 3.4 or later) to update the image tags in `.github/workflows/release-images.yml` (it keeps the action pins already in the generated workflows)
   - [ ] commit and create a git tag
 - option 1: build locally
   - build

@@ -1,4 +1,7 @@
 <%= "# This file is generated. Please edit publish-images.yml.erb instead!" %>
+<%= "# Action pins are the exception: edit them in publish-images.yml and release-images.yml, identically in both." %>
+<%= "# rake ci:update_workflows keeps them and ignores the pins in the template." %>
+<%# The pins below are used only for an action that neither generated workflow has. %>
 
 <% if release %>
 name: Release docker images to GHCR
@@ -24,6 +27,8 @@ concurrency:
   group: "${{github.workflow}}-${{github.ref}}"
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
 <%  parallel_docker_build.all_deps.each do |tree_dep|
       dockerfile = parallel_docker_build.final_deps.invert[tree_dep]
@@ -31,6 +36,9 @@ jobs:
 %>
   <%= job %>:
     name: "build <%= job %> ${{ matrix.os }}"
+    permissions:
+      contents: read
+      packages: write
     <%= need = parallel_docker_build.tree_deps[tree_dep]; "needs: #{need}" if need %>
     strategy:
       fail-fast: false
@@ -40,23 +48,24 @@ jobs:
           - ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-<% if release %>
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
+<% if release %>
           ref: ${{ inputs.tag }}
 <% end %>
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
 
       - name: Fetch docker buildx layer cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: tmp/build-cache-${{ runner.arch }}
           key: ${{ runner.os }}-on-${{ runner.arch }}-<%= job %>-${{ github.sha }}
@@ -88,18 +97,23 @@ end
 
   merge:
     name: merge
+    permissions:
+      contents: read
+      packages: write
     needs: [<%= parallel_docker_build.final_deps.keys.map{|a| a[/[-\w]+$/] }.join(",") %>]
     strategy:
       fail-fast: false
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{github.actor}}

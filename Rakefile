@@ -3,6 +3,7 @@ require "rake/clean"
 require "rake_compiler_dock"
 require_relative "build/gem_helper"
 require_relative "build/parallel_docker_build"
+require_relative "build/workflow_pins"
 
 CLEAN.include("tmp")
 
@@ -238,12 +239,14 @@ end
 desc "Update CI publish workflows from erb"
 namespace :ci do
   task :update_workflows do
+    workflows = {
+      ".github/workflows/publish-images.yml" => false,
+      ".github/workflows/release-images.yml" => true,
+    }
+    pins = RakeCompilerDock::WorkflowPins.from_files(workflows.keys)
     erb = ERB.new(File.read(".github/workflows/publish-images.yml.erb"))
-    sdf = ".github/workflows/publish-images.yml"
-    release = false
-    File.write(sdf, erb.result(binding))
-    sdf = ".github/workflows/release-images.yml"
-    release = true
-    File.write(sdf, erb.result(binding))
+    workflows.each do |sdf, release|
+      File.write(sdf, pins.apply(erb.result(binding)))
+    end
   end
 end

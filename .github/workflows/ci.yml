@@ -16,13 +16,37 @@ on:
     branches:
       - "*"
 
+permissions: {}
+
 jobs:
+  lint-actions:
+    name: GitHub Actions audit
+    permissions: {}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        uses: rhysd/actionlint@393031adb9afb225ee52ae2ccd7a5af5525e03e8 # v1.7.11
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+
   build_source_gem:
     name: build source
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.349.0
         with:
           ruby-version: "3.3"
           working-directory: test/rcd_test
@@ -34,13 +58,15 @@ jobs:
           bundle exec rake gem
 
       - name: Upload source gem
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gem-ruby
           path: test/rcd_test/pkg/rcd_test-?.?.?.gem # e.g. rcd_test-1.0.0.gem
 
   build_native_gem:
     name: build native
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -92,14 +118,16 @@ jobs:
           - platform: x86_64-linux-musl
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - name: Fetch docker buildx layer cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v4.3.0
         with:
           path: tmp/build-cache-${{ runner.arch }}
           key: ${{ runner.os }}-on-${{ runner.arch }}-${{ matrix.platform }}-buildxz-${{ github.sha }}
@@ -128,7 +156,7 @@ jobs:
 
       - name: Upload native gem
         if: runner.arch == 'X64'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gem-${{ matrix.platform }}
           path: test/rcd_test/pkg/*-*-*.gem
@@ -145,7 +173,7 @@ jobs:
 
       - if: matrix.static && runner.arch == 'X64'
         name: Upload static native gem
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gem-${{ matrix.platform }}-static
           path: test/rcd_test/pkg/*-*-*.gem
@@ -160,13 +188,15 @@ jobs:
 
       - if: matrix.alias && runner.arch == 'X64'
         name: Upload native gem ${{ matrix.alias }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gem-${{ matrix.alias }}
           path: test/rcd_test/pkg/*-*-*.gem
 
   test_source_gem:
     name: source gem
+    permissions:
+      contents: read
     needs: build_source_gem
     strategy:
       fail-fast: false
@@ -175,23 +205,27 @@ jobs:
         ruby: ["4.1.0-preview2", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download source gem
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-ruby
       - name: Test source gem
-        run: |
-          gem install --local *.gem --verbose
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
 
   test-x86_64-linux-setup-ruby:
     name: "${{ matrix.platform }} setup-ruby(${{ matrix.ruby }})"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -203,25 +237,29 @@ jobs:
           - { ruby: "3.0", rubygems: "3.5.23" }
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download gem-${{ matrix.platform }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-${{ matrix.platform }}
       - if: matrix.rubygems
         run: gem update --system ${{ matrix.rubygems }}
       - name: Test gem-${{ matrix.platform }}
-        run: |
-          gem install --local *.gem --verbose
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
 
   test_architecture_matrix:
     name: "${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -262,9 +300,11 @@ jobs:
           - { platform: x86-linux-musl, runon: "ubuntu-latest", docker_platform: "--platform=linux/386" }
     runs-on: ${{ matrix.runon }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Download gem-${{ matrix.platform }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-${{ matrix.platform }}
       # Some ubuntu-24.04-arm hosts cannot execute 32-bit ARM binaries natively.
@@ -283,13 +323,13 @@ jobs:
           image: docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
           platforms: arm
       - name: Run tests
-        run: |
-          docker run --rm -v $PWD:/work -w /work \
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
+          docker run --rm -v "$PWD":/work -w /work \
             ${{ matrix.docker_platform}} ruby:${{ matrix.ruby }}${{ matrix.docker_tag }} \
             sh -c "
               ${{ matrix.bootstrap }}
               if test -n '${{ matrix.rubygems }}' ; then gem update --system ${{ matrix.rubygems }} ; fi &&
-              gem install --local *.gem --verbose &&
+              gem install --local ./*.gem --verbose &&
               cd test/rcd_test/ &&
               bundle install &&
               ruby -rrcd_test -S rake test
@@ -297,6 +337,8 @@ jobs:
 
   test_the_rest:
     name: "${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -334,8 +376,10 @@ jobs:
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
@@ -343,18 +387,20 @@ jobs:
           ruby --version
           gem env
       - name: Download gem-${{ matrix.platform }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-${{ matrix.platform }}
       - name: Test gem-${{ matrix.platform }}
-        run: |
-          gem install --local *.gem --verbose
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
 
   test_windows_static:
     name: "static ${{ matrix.platform }} ${{ matrix.ruby }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -383,8 +429,10 @@ jobs:
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
@@ -392,18 +440,20 @@ jobs:
           ruby --version
           gem env
       - name: Download gem-${{ matrix.platform }}-static
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-${{ matrix.platform }}-static
       - name: Test gem-${{ matrix.platform }}-static
-        run: |
-          gem install --local *.gem --verbose
+        run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
+          gem install --local ./*.gem --verbose
           cd test/rcd_test/
           bundle install
           ruby -rrcd_test -S rake test
 
   test_ad_hoc:
     name: "${{ matrix.platform }} on ${{ matrix.from_image }}"
+    permissions:
+      contents: read
     needs: build_native_gem
     strategy:
       fail-fast: false
@@ -441,9 +491,11 @@ jobs:
             dockerfile: alpine
     runs-on: ${{ matrix.runon }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Download gem-${{ matrix.platform }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gem-${{ matrix.platform }}
       # Some ubuntu-24.04-arm hosts cannot execute 32-bit ARM binaries natively.
@@ -465,4 +517,4 @@ jobs:
         run: |
           docker build --rm --build-arg from_image=${{ matrix.from_image }} --platform=${{ matrix.image_platform }} -t ruby-test -f test/env/Dockerfile.${{ matrix.dockerfile }} .
       - name: Run tests
-        run: docker run --rm -t --network=host -v `pwd`:/build ruby-test
+        run: docker run --rm -t --network=host -v "$(pwd)":/build ruby-test
