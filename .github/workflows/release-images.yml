@@ -24,13 +24,34 @@ concurrency:
 permissions: {}
 
 jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+      - name: Check that the workflow ref, the tag input and the gem version agree
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(ruby -Ilib -rrake_compiler_dock/version -e 'print RakeCompilerDock::VERSION')
+          if [ "${GITHUB_REF}" != "refs/tags/${TAG}" ] || [ "${TAG}" != "v${version}" ]; then
+            echo "::error::Run this workflow on tag v${version} with the tag input v${version}. Got ref ${GITHUB_REF} and tag input ${TAG}."
+            exit 1
+          fi
 
   common-8c26987:
     name: "build common-8c26987 ${{ matrix.os }}"
     permissions:
       contents: read
       packages: write
-    
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -984,7 +1005,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -1061,3 +1082,25 @@ jobs:
 
         run: |
           bundle exec rake release:manifests
+
+  gem:
+    name: gem
+    if: github.repository == 'rake-compiler/rake-compiler-dock'
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: release
+      url: https://rubygems.org/gems/rake-compiler-dock
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.4"
+      - run: bundle install
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
