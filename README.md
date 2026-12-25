@@ -40,6 +40,10 @@ Platform names with a `*-linux` suffix are aliases for `*-linux-gnu`, since the 
 
 Some C extensions may not require separate GNU and Musl builds, in which case it's acceptable to ship a single `*-linux` gem to cover both platforms. We recommend you set up automated testing for both GNU and Musl to determine whether you need to ship distinct native gems for these platforms (see [`flavorjones/ruby-c-extensions-explained`](https://github.com/flavorjones/ruby-c-extensions-explained/blob/main/.github/workflows/precompiled.yml) for an example of how to set up testing pipelines on Github Actions).
 
+### Linux GNU: minimum glibc version
+
+The minimum supported glibc version for gems built with the `*-linux-gnu` images is 2.35, the version in those images. Such a gem may fail to load on a system with an older glibc, such as Debian 11 or RHEL 9, depending on which glibc functions it calls.
+
 
 ## Linux GNU and Musl: important details
 
