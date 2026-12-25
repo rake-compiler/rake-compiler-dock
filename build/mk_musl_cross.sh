@@ -19,6 +19,9 @@ TARGET = $TARGET
 
 DL_CMD = wget -c --no-verbose -O
 
+# musl.libc.org often times out in CI
+MUSL_SITE = https://sources.buildroot.net/musl
+
 GCC_VER = 12.4.0
 BINUTILS_VER = 2.44
 
