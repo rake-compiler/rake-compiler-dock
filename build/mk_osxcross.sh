@@ -35,7 +35,7 @@ echo "export OSXCROSS_PKG_CONFIG_USE_NATIVE_VARIABLES=1" >> /etc/rubybashrc
 # Add links to build tools without target version kind of:
 #   arm64-apple-darwin-clang   =>   arm64-apple-darwin20.1-clang
 rm -f /opt/osxcross/target/bin/*-apple-darwin-*
-find /opt/osxcross/target/bin/ -name '*-apple-darwin[0-9]*' | sort | while read f ; do d=`echo $f | sed s/darwin[0-9\.]*/darwin/`; echo $f '"$@"' | tee $d && chmod +x $d ; done
+find /opt/osxcross/target/bin/ -name '*-apple-darwin[0-9]*' | sort | while read f ; do d=`echo $f | sed s/darwin[0-9\.]*/darwin/`; printf '#!/bin/sh\nexec %s "$@"\n' "$f" | tee $d && chmod +x $d ; done
 
 # There's no objdump in osxcross but we can use llvm's
 ln -s /usr/lib/llvm-16/bin/llvm-objdump /opt/osxcross/target/bin/x86_64-apple-darwin-objdump
