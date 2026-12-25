@@ -1,5 +1,16 @@
 # `rake-compiler/rake-compiler-dock` Changelog
 
+## Unreleased
+
+### Notable changes
+
+#### The minimum supported glibc version is now 2.35
+
+⚠ **Note** that the minimum supported glibc version for the `*-linux-gnu` images increased to 2.35 in 1.13.0.rc1, when the base image was updated to Ubuntu 22.04 (#204). The minimum documented in v1.6.0 was 2.29.
+
+Gems built with these images may fail to load on systems with an older glibc, such as Ubuntu 20.04, Debian 11, and RHEL 9. **Please test your gems on the oldest system you support before shipping them.**
+
+
 ## 1.13.0.rc2 / 2026-12-10
 
 ### Changes
