@@ -11,6 +11,11 @@
 Gems built with these images may fail to load on systems with an older glibc, such as Ubuntu 20.04, Debian 11, and RHEL 9. **Please test your gems on the oldest system you support before shipping them.**
 
 
+### Changes
+
+- Add a shebang to the osxcross wrapper scripts on the darwin images, so that programs that start the compiler without a shell, such as Rust's `cc` crate, no longer fail with `Exec format error`. #223 @marcoroth
+
+
 ## 1.13.0.rc2 / 2026-12-10
 
 ### Changes
