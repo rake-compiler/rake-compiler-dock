@@ -1,4 +1,4 @@
 module RakeCompilerDock
-  VERSION = "1.13.0.rc2"
-  IMAGE_VERSION = "1.13.0.rc2"
+  VERSION = "1.13.0"
+  IMAGE_VERSION = "1.13.0"
 end

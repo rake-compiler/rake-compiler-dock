@@ -1,6 +1,6 @@
 # `rake-compiler/rake-compiler-dock` Changelog
 
-## Unreleased
+## 1.13.0 / 2026-12-26
 
 ### Notable changes
 
