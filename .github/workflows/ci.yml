@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.352.0
         with:
           ruby-version: "3.3"
           working-directory: test/rcd_test
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.352.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -208,7 +208,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.352.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download source gem
@@ -240,7 +240,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.352.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download gem-${{ matrix.platform }}
@@ -374,14 +374,14 @@ jobs:
             ruby: "4.0"
             platform: x64-mingw-ucrt
           - os: windows-latest
-            ruby: "head" # setup-ruby does not have 4.1 yet on windows
+            ruby: "4.1"
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.352.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
@@ -427,14 +427,14 @@ jobs:
             ruby: "4.0"
             platform: x64-mingw-ucrt
           - os: windows-latest
-            ruby: "head" # setup-ruby does not have 4.1 yet on windows
+            ruby: "4.1"
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.352.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
