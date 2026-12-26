@@ -13,7 +13,13 @@ Gems built with these images may fail to load on systems with an older glibc, su
 
 ### Changes
 
+- Update Ruby 4.1 support, and the default native Ruby, to the final v4.1.0 release (from v4.1.0-preview2). #226 @flavorjones
 - Add a shebang to the osxcross wrapper scripts on the darwin images, so that programs that start the compiler without a shell, such as Rust's `cc` crate, no longer fail with `Exec format error`. #223 @marcoroth
+
+### CRuby container summary
+
+- native rubies: 4.1.0 (default), 3.1.7
+- `RUBY_CC_VERSION=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7:3.0.7`
 
 
 ## 1.13.0.rc2 / 2026-12-10

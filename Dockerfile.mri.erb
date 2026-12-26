@@ -39,11 +39,12 @@ ENV BASH_ENV=/etc/rubybashrc
 ##
 USER rubyuser
 
-ENV RBENV_RUBIES="4.1.0-preview2 3.1.7"
+ENV RBENV_RUBIES="4.1.0 3.1.7"
 
-# Install the bootstrap rubies
+# Install the bootstrap rubies, after updating ruby-build because its clone may be a stale cached layer
 RUN bash -c " \
   echo 'gem: --no-ri --no-rdoc --no-document' >> ~/.gemrc && \
+  git -C ${RBENV_ROOT}/plugins/ruby-build pull && \
   export CFLAGS='-s -O3 -fno-fast-math -fPIC' && \
   for v in ${RBENV_RUBIES} ; do \
     rbenv install \$v -- --disable-install-doc ; \
@@ -192,17 +193,17 @@ RUN git clone --branch=cross_platform https://github.com/markmentovai/bootstrap_
 USER rubyuser
 
 
-# Patch ruby-4.1.0-preview2 for cross build
+# Patch ruby-4.1.0 for cross build
 COPY build/patches2 /home/rubyuser/patches2
 USER root
-RUN curl -SL http://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0-preview2.tar.gz | tar -xzC /root/ && \
-    cd /root/ruby-4.1.0-preview2 && \
-    git apply /home/rubyuser/patches2/ruby-4.1.0-preview2/*.patch && \
+RUN curl -SL http://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0.tar.gz | tar -xzC /root/ && \
+    cd /root/ruby-4.1.0 && \
+    git apply /home/rubyuser/patches2/ruby-4.1.0/*.patch && \
     cd .. && \
     mkdir -p /usr/local/rake-compiler/sources/ && \
-    tar czf /usr/local/rake-compiler/sources/ruby-4.1.0-preview2.tar.gz ruby-4.1.0-preview2 && \
+    tar czf /usr/local/rake-compiler/sources/ruby-4.1.0.tar.gz ruby-4.1.0 && \
     chown rubyuser /usr/local/rake-compiler -R && \
-    rm -rf /root/ruby-4.1.0-preview2
+    rm -rf /root/ruby-4.1.0
 USER rubyuser
 
 
@@ -216,12 +217,12 @@ USER rubyuser
 xrubies_build_plan = if platform =~ /x64-mingw-ucrt/
   [
     # Rubyinstaller-3.1+ is platform x64-mingw-ucrt
-    ["4.1.0-preview2:4.0.7:3.4.11", "4.1.0-preview2"],
+    ["4.1.0:4.0.7:3.4.11", "4.1.0"],
     ["3.3.12:3.2.11:3.1.7", "3.1.7"],
   ]
 elsif platform =~ /aarch64-mingw-ucrt/
   [
-    ["4.1.0-preview2:4.0.7:3.4.11", "4.1.0-preview2"],
+    ["4.1.0:4.0.7:3.4.11", "4.1.0"],
   ]
 elsif platform =~ /x64-mingw32/
   [
@@ -232,11 +233,11 @@ elsif platform =~ /x86-mingw32/
   [
     # There's no Rubyinstaller-4.x for platform x86-mingw32
     ["3.3.12:3.2.11:3.1.7:3.0.7", "3.1.7"],
-    ["3.4.11", "4.1.0-preview2"],
+    ["3.4.11", "4.1.0"],
   ]
 else
   [
-    ["4.1.0-preview2:4.0.7:3.4.11", "4.1.0-preview2"],
+    ["4.1.0:4.0.7:3.4.11", "4.1.0"],
     ["3.3.12:3.2.11:3.1.7:3.0.7", "3.1.7"],
   ]
 end
@@ -325,7 +326,7 @@ RUN echo 'source /etc/profile.d/rcd-env.sh' >> /etc/rubybashrc
 # Install sudoers configuration
 COPY build/sudoers /etc/sudoers.d/rake-compiler-dock
 
-RUN bash -c "rbenv global 4.1.0-preview2"
+RUN bash -c "rbenv global 4.1.0"
 
 ENV RUBY_CC_VERSION=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7:3.0.7
 

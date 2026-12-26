@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.350.0
         with:
           ruby-version: "3.3"
           working-directory: test/rcd_test
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # zizmor: ignore[cache-poisoning] -- this workflow tests gems and publishes nothing # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -202,13 +202,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        ruby: ["4.1.0-preview2", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
+        ruby: ["4.1", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download source gem
@@ -231,7 +231,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: [x86_64-linux, x86_64-linux-gnu]
-        ruby: ["4.1.0-preview2", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
+        ruby: ["4.1", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
         include:
           # declare rubygems for each ruby version
           - { ruby: "3.0", rubygems: "3.5.23" }
@@ -240,7 +240,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Download gem-${{ matrix.platform }}
@@ -277,10 +277,12 @@ jobs:
           - x86_64-linux
           - x86_64-linux-gnu
           - x86_64-linux-musl
-        ruby: ["4.1.0-preview2", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
+        ruby: ["4.1", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
         include:
           # declare rubygems for each ruby version
           - { ruby: "3.0", rubygems: "3.5.23" }
+          # temporary images, until Docker Hub has both ruby:4.1 and ruby:4.1-alpine
+          - { ruby: "4.1", docker_image: "ghcr.io/flavorjones/ruby-test" }
           # declare docker image for each platform
           - { platform: aarch64-linux-musl, runon: "ubuntu-24.04-arm", docker_tag: "-alpine", bootstrap: "apk add build-base &&" }
           - { platform: arm-linux-musl, runon: "ubuntu-24.04-arm", docker_tag: "-alpine", bootstrap: "apk add build-base &&" }
@@ -312,7 +314,7 @@ jobs:
         id: arm32
         if: startsWith(matrix.platform, 'arm-linux')
         run: |
-          if docker run --rm ${{ matrix.docker_platform }} ruby:${{ matrix.ruby }}${{ matrix.docker_tag }} true ; then
+          if docker run --rm ${{ matrix.docker_platform }} ${{ matrix.docker_image || 'ruby' }}:${{ matrix.ruby }}${{ matrix.docker_tag }} true ; then
             echo "native=true" >> "$GITHUB_OUTPUT"
           else
             echo "native=false" >> "$GITHUB_OUTPUT"
@@ -325,7 +327,7 @@ jobs:
       - name: Run tests
         run: | # zizmor: ignore[adhoc-packages] -- installs the gem built by this workflow
           docker run --rm -v "$PWD":/work -w /work \
-            ${{ matrix.docker_platform}} ruby:${{ matrix.ruby }}${{ matrix.docker_tag }} \
+            ${{ matrix.docker_platform}} ${{ matrix.docker_image || 'ruby' }}:${{ matrix.ruby }}${{ matrix.docker_tag }} \
             sh -c "
               ${{ matrix.bootstrap }}
               if test -n '${{ matrix.rubygems }}' ; then gem update --system ${{ matrix.rubygems }} ; fi &&
@@ -344,7 +346,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-15-intel, macos-15]
-        ruby: ["4.1.0-preview2", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
+        ruby: ["4.1", "4.0", "3.4", "3.3", "3.2", "3.1", "3.0"]
         include:
           - os: macos-15-intel
             platform: x86_64-darwin
@@ -372,14 +374,14 @@ jobs:
             ruby: "4.0"
             platform: x64-mingw-ucrt
           - os: windows-latest
-            ruby: "head" # setup-ruby does not have 4.1 previews yet on windows
+            ruby: "head" # setup-ruby does not have 4.1 yet on windows
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
@@ -425,14 +427,14 @@ jobs:
             ruby: "4.0"
             platform: x64-mingw-ucrt
           - os: windows-latest
-            ruby: "head" # setup-ruby does not have 4.1 previews yet on windows
+            ruby: "head" # setup-ruby does not have 4.1 yet on windows
             platform: x64-mingw-ucrt
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
       - name: Print ruby version and gem env
